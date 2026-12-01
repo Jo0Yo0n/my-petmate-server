@@ -125,7 +125,8 @@
 #### MVP 축소
 
 - 유지: 소유한 반려견의 생성·목록·조회·수정, 반려견 사진 1장 등록·교체(로컬 저장소 인터페이스), 소유권 검사, 저장 실패 시 새 파일 정리.
-- 백로그: 보호자 사진 `POST /api/guardians/me/photos`([Issue #23](https://github.com/Jo0Yo0n/my-petmate-server/issues/23)), 기존 age 데이터 이관 정책.
+- M8로 이동: 보호자 사진 `POST /api/guardians/me/photos`([Issue #23](https://github.com/Jo0Yo0n/my-petmate-server/issues/23)). S3 구현을 붙인 뒤 반려견 사진의 저장소와 검증을 재사용해 구현한다.
+- 백로그: 기존 age 데이터 이관 정책.
 - 축소: 생년월일 경계 검증은 생일 전후·월말·윤년과 미래 날짜 거부로 한정한다.
 
 #### API 범위
@@ -379,11 +380,12 @@ M6에 GET /api/appointment-proposals의 box=sent/received/accepted/canceled curs
 
 - M2의 사진 저장소 인터페이스에 S3 비공개 버킷 구현을 추가하고 설정으로 교체한다. 사진 API와 응답 계약은 바꾸지 않는다.
 - 만료되는 조회 URL을 S3 presigned URL로 제공한다.
+- M2에서 옮겨 온 보호자 사진 등록·교체(`POST /api/guardians/me/photos`, [Issue #23](https://github.com/Jo0Yo0n/my-petmate-server/issues/23))를 반려견 사진과 같은 저장소·검증으로 구현한다.
 - AWS 환경에 서버를 배포한다.
 
 #### 완료 기준
 
-- [ ] S3 구현으로도 반려견 사진 등록·교체·조회가 M2와 같은 `openapi.yaml` 계약대로 동작한다.
+- [ ] S3 구현으로 반려견·보호자 사진 등록·교체·조회가 M2와 같은 `openapi.yaml` 계약대로 동작한다.
 - [ ] 객체는 비공개이고 조회 URL이 만료 후 거부된다.
 - [ ] 교체 실패 시 기존 사진이 유지되고, DB 저장 실패 시 업로드한 객체가 정리된다.
 - [ ] 배포 환경에서 서버 기동과 사진 업로드·조회를 수동 API로 확인한다.
