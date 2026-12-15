@@ -14,14 +14,14 @@
 
 ## 기술 구성
 
-| 구분         | 기준                          |
-|--------------|-------------------------------|
-| Java         | 21 LTS                        |
-| 프레임워크   | Spring Boot 3.x               |
-| 빌드         | Gradle Kotlin DSL             |
-| 데이터베이스 | MVP에서는 PostgreSQL만 사용   |
-| 마이그레이션 | Flyway                        |
-| 코드 형식    | Spotless와 Google Java Format |
+| 구분 | 기준 |
+| --- | --- |
+| Java | 21 LTS |
+| 프레임워크 | Spring Boot 3.x |
+| 빌드 | Gradle Kotlin DSL |
+| 데이터베이스 | MVP에서는 PostgreSQL만 사용 |
+| 마이그레이션 | Flyway |
+| 코드 형식 | Spotless와 Google Java Format |
 
 ## 코드와 설계
 
