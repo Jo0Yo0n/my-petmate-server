@@ -25,7 +25,9 @@ import org.hibernate.validator.constraints.UniqueElements;
 public record GuardianUpdateRequest(
     @NotBlank(message = "필수입니다.")
         @Size(min = 2, max = 20, message = "닉네임은 2~20자여야 합니다.")
-        @Pattern(regexp = "[a-zA-Z가-힣0-9]+", message = "닉네임은 영문, 한글, 숫자만 사용할 수 있습니다.")
+        @Pattern(
+            regexp = "(?! )(?!.*  )[a-zA-Z가-힣0-9 ]+(?<! )",
+            message = "닉네임은 영문, 한글, 숫자와 가운데 한 칸 공백만 사용할 수 있습니다.")
         @JsonDeserialize(using = JsonStringDeserializer.class)
         String nickname,
     @NotNull(message = "필수입니다.") ProfileType profileType,

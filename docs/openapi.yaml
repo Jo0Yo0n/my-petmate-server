@@ -1846,8 +1846,8 @@ components:
       type: string
       minLength: 2
       maxLength: 20
-      pattern: '^[a-zA-Z가-힣0-9]+$'
-      description: 공백을 허용하지 않는 2~20자 닉네임. 앞뒤 공백도 거부한다. 영문, 한글 완성형, 숫자만 사용할 수 있다. 대소문자를 구분하며 중복을 허용하지 않는다. 가입·본인 정보 수정에서 필수이며 인증 식별자로 사용하지 않는다.
+      pattern: '^[a-zA-Z가-힣0-9]+( [a-zA-Z가-힣0-9]+)*$'
+      description: 2~20자 닉네임. 영문, 한글 완성형, 숫자와 가운데 공백을 사용할 수 있다. 공백은 한 칸씩만 허용하고 길이에 포함한다. 앞뒤 공백과 연속 공백은 거부한다. 대소문자를 구분하며 중복을 허용하지 않는다. 가입·본인 정보 수정에서 필수이며 인증 식별자로 사용하지 않는다.
     DiscoveryStatus:
       type: string
       enum: [ searching, paused ]

@@ -140,10 +140,11 @@ class AuthControllerIntegrationTest extends PostgreSqlIntegrationTestSupport {
   }
 
   @Test
-  void rejectsNicknameContainingWhitespaceWithoutCreatingGuardian() throws Exception {
+  void rejectsOuterOrRepeatedNicknameWhitespaceWithoutCreatingGuardian() throws Exception {
     long guardians = count("guardian");
     long refreshTokens = count("refresh_token");
-    for (String nickname : List.of(" 보호자", "보호자 ", "보 호자", "\t보호자", "보호자\n", "보호\u3000자")) {
+    for (String nickname :
+        List.of(" 보호자", "보호자 ", "보  호자", "보\t호자", "\t보호자", "보호자\n", "보호\u3000자")) {
       JsonNode error =
           assertProblemResponse(
               SIGNUP_PATH,
