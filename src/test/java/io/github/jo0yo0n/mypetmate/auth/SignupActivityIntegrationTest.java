@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.github.jo0yo0n.mypetmate.support.PostgreSqlIntegrationTestSupport;
 import java.util.UUID;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -70,6 +71,13 @@ class SignupActivityIntegrationTest extends PostgreSqlIntegrationTestSupport {
                 (row, index) -> new StoredSlot(row.getString(1), row.getInt(2), row.getInt(3)),
                 guardianId))
         .containsExactly(new StoredSlot("mon", 1430, 1440));
+  }
+
+  @Test
+  void signupKeepsSingleSpacesInsideNickname() throws Exception {
+    signup(request("paused", false).put("nickname", "보리 엄마 2"))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.guardian.nickname").value("보리 엄마 2"));
   }
 
   @ParameterizedTest

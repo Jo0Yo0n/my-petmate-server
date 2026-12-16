@@ -410,7 +410,7 @@ class GuardianControllerIntegrationTest extends PostgreSqlIntegrationTestSupport
   }
 
   @ParameterizedTest
-  @CsvSource({"가1,가1", "Ab가12345678901234567,Ab가12345678901234567"})
+  @CsvSource({"가1,가1", "Ab가12345678901234567,Ab가12345678901234567", "가 나,가 나"})
   void patchAcceptsNicknameAtLengthBoundaries(String nickname, String expected) throws Exception {
     JsonNode auth = signup("guardian@example.com", "individual", "female");
 
@@ -420,7 +420,7 @@ class GuardianControllerIntegrationTest extends PostgreSqlIntegrationTestSupport
   }
 
   @ParameterizedTest
-  @CsvSource({"가", "Ab가123456789012345678", "가!", "가 나", "ㄱ나"})
+  @CsvSource({"가", "Ab가123456789012345678", "가!", "ㄱ나"})
   void patchRejectsNicknameOutsideLengthOrCharacterRules(String nickname) throws Exception {
     JsonNode auth = signup("guardian@example.com", "individual", "female");
 
@@ -429,9 +429,10 @@ class GuardianControllerIntegrationTest extends PostgreSqlIntegrationTestSupport
   }
 
   @Test
-  void patchRejectsNicknameContainingWhitespace() throws Exception {
+  void patchRejectsNicknameWithOuterOrRepeatedWhitespace() throws Exception {
     JsonNode auth = signup("guardian@example.com", "individual", "female");
-    for (String nickname : List.of(" 보호자", "보호자 ", "보 호자", "\t보호자", "보호자\n", "보호\u3000자")) {
+    for (String nickname :
+        List.of(" 보호자", "보호자 ", "보  호자", "보\t호자", "\t보호자", "보호자\n", "보호\u3000자")) {
       assertRejectedProfileField(
           auth, profile("individual", "female", "paused").put("nickname", nickname), "nickname");
     }
