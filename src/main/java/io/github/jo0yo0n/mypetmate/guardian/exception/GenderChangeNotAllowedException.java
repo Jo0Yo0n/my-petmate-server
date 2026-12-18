@@ -1,4 +1,4 @@
-package io.github.jo0yo0n.mypetmate.auth.exception;
+package io.github.jo0yo0n.mypetmate.guardian.exception;
 
 import io.github.jo0yo0n.mypetmate.error.BusinessException;
 import io.github.jo0yo0n.mypetmate.error.ErrorCode;

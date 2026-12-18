@@ -1,7 +1,7 @@
 package io.github.jo0yo0n.mypetmate.guardian.persistence.entity;
 
-import io.github.jo0yo0n.mypetmate.auth.exception.GenderChangeNotAllowedException;
 import io.github.jo0yo0n.mypetmate.guardian.domain.*;
+import io.github.jo0yo0n.mypetmate.guardian.exception.GenderChangeNotAllowedException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
