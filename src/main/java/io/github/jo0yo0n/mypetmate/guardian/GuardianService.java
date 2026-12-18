@@ -3,7 +3,7 @@ package io.github.jo0yo0n.mypetmate.guardian;
 import io.github.jo0yo0n.mypetmate.auth.exception.AccountRestrictedException;
 import io.github.jo0yo0n.mypetmate.auth.exception.AccountWithdrawnException;
 import io.github.jo0yo0n.mypetmate.auth.exception.InvalidActivityRegionException;
-import io.github.jo0yo0n.mypetmate.error.StateConflictException;
+import io.github.jo0yo0n.mypetmate.auth.exception.NicknameAlreadyExistsException;
 import io.github.jo0yo0n.mypetmate.error.UnexpectedFailureException;
 import io.github.jo0yo0n.mypetmate.guardian.domain.ActivityTimeSlot;
 import io.github.jo0yo0n.mypetmate.guardian.domain.GuardianStatus;
@@ -117,7 +117,7 @@ class GuardianService {
       for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
         if (cause instanceof ConstraintViolationException violation
             && "uk_guardian_nickname".equals(violation.getConstraintName())) {
-          throw new StateConflictException("이미 사용 중인 닉네임입니다.");
+          throw new NicknameAlreadyExistsException();
         }
       }
       throw exception;

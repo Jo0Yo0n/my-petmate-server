@@ -35,6 +35,10 @@ public enum ErrorCode {
       URI.create("urn:my-petmate:problem:nickname-already-exists"),
       "이미 사용 중인 닉네임",
       HttpStatus.CONFLICT),
+  GENDER_CHANGE_NOT_ALLOWED(
+      URI.create("urn:my-petmate:problem:gender-change-not-allowed"),
+      "성별 변경 불가",
+      HttpStatus.CONFLICT),
   RESOURCE_NOT_FOUND(
       URI.create("urn:my-petmate:problem:resource-not-found"),
       "리소스를 찾을 수 없음",
