@@ -99,7 +99,7 @@ Schemathesis 계약 검증은 `uvx`로 Python 3.12와 Schemathesis 4.32.1을 사
 전역 차단 메서드의 검증 범위는 [오류 계약](./error-response.md#http-메서드-차단과-계약-적용-범위)을 따릅니다.
 별도 보안 회귀 테스트의 입력과 검증 항목은 [BlockedHttpMethodIntegrationTest](../src/test/java/io/github/jo0yo0n/mypetmate/config/BlockedHttpMethodIntegrationTest.java)에서 관리합니다.
 `./gradlew check`에 포함되며, 단독 실행은 `./gradlew test --tests '*BlockedHttpMethodIntegrationTest'`입니다.
-HTTP 헤더에 허용되지 않는 제어문자는 생성 대상에서 제외합니다. 회원가입의 이메일 중복과 프로필의 최초 성별 변경 제한은
+HTTP 헤더에 허용되지 않는 제어문자는 생성 대상에서 제외합니다. 회원가입의 이메일 중복과 프로필의 닉네임 중복·최초 성별 변경 제한은
 상태에 따른 정상적인 409로 검증하며, 응답 상태·본문 스키마 검사는 유지합니다.
 자동 생성된 로그인 자격 증명과 refresh token은 실제 계정·token과 일치하지 않을 수 있습니다.
 이들의 성공 흐름과 token 수명 주기는 기존 인증 통합 테스트에서 검증합니다.

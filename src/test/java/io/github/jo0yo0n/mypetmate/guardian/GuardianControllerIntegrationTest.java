@@ -255,14 +255,14 @@ class GuardianControllerIntegrationTest extends PostgreSqlIntegrationTestSupport
   }
 
   @Test
-  void patchRejectsAnAlreadyUsedNicknameAsStateConflict() throws Exception {
+  void patchRejectsAnAlreadyUsedNicknameAsNicknameAlreadyExists() throws Exception {
     JsonNode auth = signup("first@example.com", "individual", "female");
     signup("other@example.com", "individual", "male");
     Map<String, Object> before = snapshot(id(auth));
 
     update(auth, profile("couple", null, "paused").put("nickname", "other"))
         .andExpect(status().isConflict())
-        .andExpect(jsonPath("$.code").value("STATE_CONFLICT"));
+        .andExpect(jsonPath("$.code").value("NICKNAME_ALREADY_EXISTS"));
     assertThat(snapshot(id(auth))).isEqualTo(before);
   }
 
@@ -542,7 +542,8 @@ class GuardianControllerIntegrationTest extends PostgreSqlIntegrationTestSupport
             savedGender,
             "paused",
             "active");
-        assertProblem(conflict, 409, "STATE_CONFLICT", "state-conflict", "상태 충돌");
+        assertProblem(
+            conflict, 409, "GENDER_CHANGE_NOT_ALLOWED", "gender-change-not-allowed", "성별 변경 불가");
         assertThat(assertRequestId(success)).isNotEqualTo(assertRequestId(conflict));
         Map<String, Object> saved = snapshot(id(auth));
         assertThat(saved.get("gender")).isEqualTo(savedGender);
@@ -587,7 +588,8 @@ class GuardianControllerIntegrationTest extends PostgreSqlIntegrationTestSupport
         update(auth, profile("individual", requestedGender, "paused"))
             .andExpect(status().isConflict())
             .andReturn();
-    assertProblem(result, 409, "STATE_CONFLICT", "state-conflict", "상태 충돌");
+    assertProblem(
+        result, 409, "GENDER_CHANGE_NOT_ALLOWED", "gender-change-not-allowed", "성별 변경 불가");
     assertThat(snapshot(id(auth))).isEqualTo(before);
   }
 

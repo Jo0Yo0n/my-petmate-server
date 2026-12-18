@@ -1,6 +1,6 @@
 package io.github.jo0yo0n.mypetmate.guardian.persistence.entity;
 
-import io.github.jo0yo0n.mypetmate.error.StateConflictException;
+import io.github.jo0yo0n.mypetmate.auth.exception.GenderChangeNotAllowedException;
 import io.github.jo0yo0n.mypetmate.guardian.domain.*;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -75,7 +75,7 @@ public class Guardian {
       Instant now) {
     if (profileType == ProfileType.INDIVIDUAL) {
       if (gender != null && gender != requestedGender) {
-        throw new StateConflictException("최초 설정한 성별은 변경할 수 없습니다.");
+        throw new GenderChangeNotAllowedException();
       }
       gender = requestedGender;
     }
