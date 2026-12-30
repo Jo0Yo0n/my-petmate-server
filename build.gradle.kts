@@ -23,7 +23,7 @@ repositories {
 
 spotless {
     java {
-        googleJavaFormat()
+        googleJavaFormat("1.24.0")
     }
     kotlinGradle {
         ktlint()
