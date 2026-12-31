@@ -92,6 +92,7 @@ My-Petmate-Request-Id: req-01ARZ3NDEKTSV4RRFFQ69G5FAV
 | `409` | 현재 리소스 상태 또는 중복 요청과 충돌 | 종료된 match, 잘못된 appointment 상태, 중복 평가 |
 | `413` | 업로드 body가 제한을 초과함 | 10 MiB 초과 dog 사진 |
 | `415` | 요청 또는 파일 media type을 지원하지 않음 | JPEG·PNG·WebP가 아닌 dog 사진 |
+| `422` | 형식은 맞지만 이미 사용한 멱등 키의 요청과 내용이 다름 | 같은 `Idempotency-Key`로 다른 가입 내용 전송 |
 | `500` | 예상하지 못한 서버 오류 | 내부 예외, 인증 성공 후 현재 Guardian 재조회가 실패하는 데이터 불일치. 예외명과 stack trace는 응답하지 않음 |
 
 ## 오류 코드
@@ -119,6 +120,7 @@ My-Petmate-Request-Id: req-01ARZ3NDEKTSV4RRFFQ69G5FAV
 | 409 | `REVIEW_ALREADY_SUBMITTED` | `urn:my-petmate:problem:review-already-submitted` | 이미 제출한 평가 | 참여자가 같은 약속에 이미 평가를 제출했다. 제출 완료 상태로 갱신한다. |
 | 413 | `PAYLOAD_TOO_LARGE` | `urn:my-petmate:problem:payload-too-large` | 요청 본문 크기 초과 | dog 사진 크기 제한 초과. 사진을 줄이도록 안내한다. |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | `urn:my-petmate:problem:unsupported-media-type` | 지원하지 않는 미디어 형식 | 요청 또는 사진 형식이 지원하지 않는다. |
+| 422 | `IDEMPOTENCY_KEY_REUSED` | `urn:my-petmate:problem:idempotency-key-reused` | 이미 사용한 멱등 키 | 보관 중인 `Idempotency-Key`로 내용이 다른 요청을 보냈다. 앱은 자동 재시도하지 않고, 사용자가 다시 제출하면 새 키를 만든다. |
 | 405 | `METHOD_NOT_ALLOWED` | `urn:my-petmate:problem:method-not-allowed` | 지원하지 않는 HTTP 메서드 | 클라이언트 계약 오류이므로 사용자 재시도 대상이 아니다. |
 | 406 | `NOT_ACCEPTABLE` | `urn:my-petmate:problem:not-acceptable` | 지원하지 않는 응답 형식 | 클라이언트가 지원하지 않는 응답 형식을 요구한다. |
 | 500 | `INTERNAL_SERVER_ERROR` | `urn:my-petmate:problem:internal-server-error` | 서버 내부 오류 | 일반 오류 화면과 재시도를 제공하고 `requestId`를 기록한다. 인증 성공 후 현재 Guardian 재조회가 실패하는 내부 데이터 불일치도 포함한다. |
