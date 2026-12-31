@@ -752,6 +752,7 @@ paths:
         크기·산책 강도·낯선 반려견 반응·보호자 정보는 생략하면 추가로 제한하지 않는다. 필터는 상대 후보를 고르는 조건이며 내 반려견의 사실 정보를 바꾸지 않는다.
         궁합을 우선하고 비슷한 궁합에서는 겹치는 시간대를 고려하며 동률은 안정적인 순서로 반환한다. 같은 시군구 여부로 가산하지 않는다.
         선택 지역의 순서는 우선순위가 아니다. 후보가 없어도 선택하지 않은 지역이나 시간을 자동으로 추가하지 않는다.
+        선택한 반려견이 이미 liked 또는 passed를 보낸 상대는 기간 제한 없이 제외한다. 취소한 liked와 되돌린 passed는 보낸 것으로 보지 않는다.
         요청자가 paused이면 유효한 필터에 대해 200과 빈 items를 반환한다. 후보도 searching 계정만 포함한다.
         기본 추천과 필터는 MVP에서 무료다. 좌표 수집·저장·거리 계산·거리 표시·지도 장소 선택은 MVP에서 제외한다.
       responses:
@@ -1013,10 +1014,13 @@ paths:
       summary: 보낸 응답 대기 관심 취소
       description: |
         본인 소유 반려견이 보낸 관심 한 건을 취소한다. searching/paused 모두 허용하며 body는 없다.
+        관심을 보낸 직후의 되돌리기도 이 API를 쓴다. 취소한 상대는 추천 조건을 충족하면 다음 추천 조회부터 다시 포함한다.
+        서버는 시간 제한을 두지 않으며 상대에게 취소를 알리지 않는다.
         취소와 상대 응답·매칭 생성을 같은 반려견 쌍의 트랜잭션에서 원자적으로 판정한다.
         취소가 먼저 확정되면 상대의 받은 관심에서 제거하고 매칭을 만들지 않는다.
         상대 liked/passed 응답 또는 매칭이 먼저 확정되면 409 STATE_CONFLICT다. 기존 응답·매칭·대화·약속을 취소하지 않는다.
-        프론트는 409 안내 후 GET sent-likes의 첫 페이지를 다시 조회한다. 오류 응답에 목록을 포함하지 않는다.
+        되돌리기에서 409를 받으면 프론트는 되돌릴 수 없다고 안내하고 GET matches를 다시 조회한다. 보낸 관심 목록에서 취소했다면 GET sent-likes의 첫 페이지를 다시 조회한다.
+        상대의 거절도 409이므로 안내에 상대가 답했다는 내용을 넣지 않는다. 오류 응답에 목록을 포함하지 않는다.
         같은 전송 건의 취소 재요청은 204다. 새로 보낸 관심은 새 ID를 사용해 이전 취소 재시도가 새 관심을 취소하지 않도록 한다.
         존재하지 않는 ID는 404, 소유권·계정 상태 오류는 공통 인증·인가 계약을 따른다.
       responses:
@@ -1054,13 +1058,17 @@ paths:
         취소된 관심 이후 같은 쌍에 새 관심이 도착해도 이전 관심에 대한 응답을 새 관심에 적용하지 않는다.
         응답 시 소유권·계정 상태·차단·안전 제외와 기존 관심 상태를 서버에서 재검증한다.
         새 선제 liked 전송은 고유 ID를 발급하고 취소·응답 이력을 보존한다. 같은 방향에는 응답 대기 관심을 최대 한 건만 허용한다.
-        새 선제 liked에는 clientRequestId가 필수이며, 누락은 400 VALIDATION_FAILED다. 보호자와 요청 ID별 결과를 보존하며 취소 뒤에도 같은 요청에는 원래 결과를 반환한다.
-        같은 요청 ID로 다른 내용을 보내거나 다른 요청 ID로 이미 대기 중인 같은 방향에 관심을 보내면 409 STATE_CONFLICT다.
-        같은 receivedInteractionId에 같은 응답을 재전송하면 최초 처리 결과를 반환한다. 이미 처리된 같은 건에 다른 응답을 보내면 409 STATE_CONFLICT다.
+        receivedInteractionId 없는 liked와 모든 passed에는 idempotencyKey가 필수이며, 누락은 400 VALIDATION_FAILED다.
+        보호자와 키별 결과를 보존하며 취소하거나 되돌린 뒤에도 같은 키의 같은 요청에는 새로 저장하지 않고 원래 결과를 반환한다.
+        키 확인은 찾기 상태와 반대 방향의 응답 대기 관심 확인보다 먼저 한다. 재전송은 그 사이 도착한 새 관심에 응답하지 않는다.
+        같은 키로 다른 내용을 보내면 409 STATE_CONFLICT다.
+        응답할 받은 관심이 없고 같은 방향에 응답 대기 liked나 되돌리지 않은 passed가 이미 있으면, 다른 키로 보낸 liked와 passed는 모두 409다. 프론트는 추천을 다시 조회한다.
+        받은 관심 수락에는 키를 쓰지 않는다. 같은 receivedInteractionId를 다시 수락하면 최초 처리 결과를 반환한다.
+        이미 응답한 receivedInteractionId에 다른 응답이나 다른 키의 passed를 보내면 409 STATE_CONFLICT다.
         관심·찾기 상태 변경의 동시 요청은 DB의 최종 상태를 기준으로 원자적으로 판정한다.
         새 선제 관심의 찾기 상태 조건이 맞지 않으면 409 STATE_CONFLICT를 반환한다.
         동시에 상충하는 관심 응답의 충돌은 409 STATE_CONFLICT다.
-        passed는 응답의 interactionId로 되돌릴 수 있다. 되돌린 passed는 응답한 것으로 보지 않는다.
+        응답의 interactionId로 passed는 DELETE passes, 매칭되지 않은 liked는 DELETE sent-likes에서 되돌릴 수 있다. 되돌린 passed는 응답한 것으로 보지 않는다.
       requestBody:
         required: true
         content:
@@ -1072,16 +1080,23 @@ paths:
                 value:
                   targetDogId: e514d9ad-0a7e-4e50-b62a-b3cbb112e2ee
                   status: liked
-                  clientRequestId: 684348e3-6848-474b-a687-6f4cd2166e92
+                  idempotencyKey: 684348e3-6848-474b-a687-6f4cd2166e92
               pass:
                 value:
                   targetDogId: e514d9ad-0a7e-4e50-b62a-b3cbb112e2ee
                   status: passed
+                  idempotencyKey: 1c9e4b70-52fa-4d0e-8a3b-6d27f8c1e945
               acceptReceivedLike:
                 value:
                   targetDogId: e514d9ad-0a7e-4e50-b62a-b3cbb112e2ee
                   receivedInteractionId: 7c65c917-2141-437c-9c23-60f4c99e84b5
                   status: liked
+              rejectReceivedLike:
+                value:
+                  targetDogId: e514d9ad-0a7e-4e50-b62a-b3cbb112e2ee
+                  receivedInteractionId: 7c65c917-2141-437c-9c23-60f4c99e84b5
+                  status: passed
+                  idempotencyKey: b7d2f3a8-0e46-4c91-9f5d-3a81c6e07b24
       responses:
         "405":
           $ref: "#/components/responses/MethodNotAllowedError"
@@ -1144,7 +1159,7 @@ paths:
         상대에게는 거절도 되돌리기도 알리지 않는다. 되돌린 이력은 보존하고 응답 여부 판정에서는 제외한다.
         되돌린 뒤 같은 상대에게 다시 보낸 응답은 새 전송이며 새 interactionId를 발급한다.
         liked이거나 그 사이 같은 쌍에 새 관심이 도착했으면 409 STATE_CONFLICT다. 프론트는 추천과 받은 관심의 첫 페이지를 다시 조회한다.
-        되돌리기와 새 관심의 경합은 같은 반려견 쌍의 트랜잭션에서 원자적으로 판정한다.
+        되돌리기와 새 관심은 각자의 트랜잭션에서 같은 두 반려견 행을 id 순서로 잠근 뒤, 현재 상태를 읽고 판정한다.
         같은 건의 되돌리기 재요청은 204다. 서버는 시간 제한을 두지 않으며, 앱은 답한 직후의 짧은 알림에서만 제공한다.
         존재하지 않거나 본인 반려견의 전송이 아닌 ID는 404, 그 밖의 소유권·계정 상태 오류는 공통 인증·인가 계약을 따른다.
       responses:
@@ -1388,7 +1403,12 @@ paths:
       tags: [ Appointments ]
       operationId: createAppointmentProposal
       summary: 약속 제안
-      description: date, startTime, endTime은 Asia/Seoul 기준이며 startTime은 endTime보다 빨라야 한다.
+      description: |
+        date, startTime, endTime은 Asia/Seoul 기준이며 startTime은 endTime보다 빨라야 한다.
+        같은 Idempotency-Key로 다시 요청하면 약속과 채팅 카드를 새로 만들지 않고 201로 이미 만든 약속의 현재 정보를 반환한다.
+        요청 내용은 matchId와 body를 모두 비교한다. 다시 요청할 때도 현재 권한과 매칭 상태를 먼저 확인하며, 그사이 매칭이 종료·차단됐으면 409로 거부한다.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
@@ -1423,6 +1443,8 @@ paths:
           $ref: "#/components/responses/NotFoundError"
         "409":
           $ref: "#/components/responses/MatchUnavailableError"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReusedError"
   /api/appointment-proposals:
     get:
       tags:
@@ -1671,7 +1693,12 @@ paths:
       tags: [ Safety ]
       operationId: reportGuardian
       summary: 보호자 신고
-      description: 사용자는 정해진 신고 사유를 선택하고 필요한 경우 부연 comment를 작성한다.
+      description: |
+        사용자는 정해진 신고 사유를 선택하고 필요한 경우 부연 comment를 작성한다.
+        같은 Idempotency-Key로 다시 요청하면 신고를 새로 접수하지 않고 201로 이미 접수한 결과를 반환하며, 누적 신고에도 한 번만 반영한다.
+        요청 내용은 guardianId와 body를 모두 비교한다.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
@@ -1706,6 +1733,8 @@ paths:
           $ref: "#/components/responses/NotFoundError"
         "403":
           $ref: "#/components/responses/PermissionError"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReusedError"
 
 components:
   securitySchemes:
@@ -2965,10 +2994,10 @@ components:
           type: string
           format: uuid
           description: 받은 관심 목록에서 응답할 때 필수다. 받은 관심 목록 항목의 서버 발급 id를 사용한다.
-        clientRequestId:
+        idempotencyKey:
           type: string
           format: uuid
-          description: 새 선제 liked 전송마다 프론트가 UUID v4를 생성해 보낸다. 같은 전송의 재시도에는 최초에 생성한 값을 재사용한다.
+          description: receivedInteractionId 없는 liked와 모든 passed에 필수다. 전송마다 프론트가 UUID v4를 생성하고 같은 전송의 재시도에는 같은 값을 쓴다. 만료되지 않는다.
         status:
           $ref: "#/components/schemas/DogInteractionStatus"
     DogInteractionResponse:
@@ -2979,7 +3008,7 @@ components:
         interactionId:
           type: string
           format: uuid
-          description: 저장된 이 전송의 서버 발급 ID다. passed면 되돌리기 경로의 interactionId로 사용한다.
+          description: 저장된 이 전송의 서버 발급 ID다. passed면 DELETE passes, 매칭되지 않은 liked면 DELETE sent-likes 경로의 interactionId로 사용한다.
         status:
           $ref: "#/components/schemas/DogInteractionStatus"
         matched:
